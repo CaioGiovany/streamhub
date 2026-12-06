@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StreamHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#0c1016;--bg2:#131a23;--bg3:#1b2434;
+      --hover:rgba(255,255,255,0.06);
+      --accent:#e8993a;--accent-dim:rgba(232,153,58,0.12);--accent-brd:rgba(232,153,58,0.28);
+      --text:#e2ddd6;--text2:#8a9aaa;--muted:#3d4f60;
+      --danger:#e05252;--star:#f5c842;
+      --ff-display:'Bebas Neue','Arial Narrow',sans-serif;
+      --ff-body:'DM Sans',system-ui,sans-serif;
+      color-scheme:dark;
+    }
+    :root[data-theme="light"]{--bg:#f0ede8;--bg2:#fff;--bg3:#f5f2ee;--hover:rgba(0,0,0,.05);--text:#1a1a1a;--text2:#555;--muted:#bbb;color-scheme:light;}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    html{scroll-behavior:smooth;}
+    body{background:var(--bg);color:var(--text);font-family:var(--ff-body);min-height:100vh;overflow-x:hidden;}
+    button{font-family:inherit;cursor:pointer;}
+    img{display:block;max-width:100%;}
+    a{color:var(--accent);}
+    ::-webkit-scrollbar{width:5px;height:5px;}
+    ::-webkit-scrollbar-track{background:transparent;}
+    ::-webkit-scrollbar-thumb{background:var(--bg3);border-radius:3px;}
+
+    /* Nav */
+    nav{position:fixed;top:0;left:0;right:0;z-index:100;height:58px;display:flex;align-items:center;gap:20px;padding:0 20px;transition:background .3s,border-color .3s;background:linear-gradient(to bottom,rgba(12,16,22,.85),transparent);}
+    nav.scrolled{background:rgba(12,16,22,.96);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,.06);}
+    .logo{font-family:var(--ff-display);font-size:24px;letter-spacing:.04em;color:var(--accent);cursor:pointer;flex-shrink:0;}
+    .nav-links{display:flex;gap:2px;flex:1;}
+    .nb{background:none;border:none;color:var(--text2);padding:6px 12px;border-radius:6px;font-size:14px;font-weight:500;transition:color .15s,background .15s;}
+    .nb:hover{color:var(--text);background:var(--hover);}
+    .nb.on{color:var(--text);}
+    .nav-actions{display:flex;align-items:center;gap:4px;}
+    .ico-btn{background:none;border:none;color:var(--text2);width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;transition:color .15s,background .15s;}
+    .ico-btn:hover{color:var(--text);background:var(--hover);}
+
+    /* Pages */
+    .pg{display:none;}
+    .pg.on{display:block;}
+
+    /* Hero */
+    .hero{position:relative;height:520px;display:flex;align-items:flex-end;overflow:hidden;background:var(--bg2);}
+    .hero-bg{position:absolute;inset:0;background-size:cover;background-position:center top;filter:brightness(.45);}
+    .hero-grad{position:absolute;inset:0;background:linear-gradient(to top,var(--bg) 0%,transparent 55%);}
+    .hero-info{position:relative;padding:0 28px 36px;max-width:640px;}
+    .hero-info h1{font-family:var(--ff-display);font-size:clamp(32px,5vw,56px);letter-spacing:.04em;line-height:1;margin-bottom:10px;}
+    .hero-meta{display:flex;gap:12px;align-items:center;color:var(--text2);font-size:13px;margin-bottom:14px;flex-wrap:wrap;}
+    .hero-meta .rating{color:var(--star);font-weight:600;}
+    .hero-desc{font-size:14px;line-height:1.6;color:var(--text2);margin-bottom:20px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+    .hero-btns{display:flex;gap:10px;flex-wrap:wrap;}
+
+    /* Buttons */
+    .btn{display:inline-flex;align-items:center;gap:7px;padding:10px 20px;border-radius:8px;font-size:14px;font-weight:600;border:none;transition:all .15s;white-space:nowrap;}
+    .btn-primary{background:var(--accent);color:#0c1016;}
+    .btn-primary:hover{background:#f0a84a;}
+    .btn-secondary{background:rgba(255,255,255,.12);color:var(--text);backdrop-filter:blur(8px);}
+    .btn-secondary:hover{background:rgba(255,255,255,.2);}
+    .btn-ghost{background:none;border:1px solid var(--muted);color:var(--text2);}
+    .btn-ghost:hover{border-color:var(--text2);color:var(--text);}
+
+    /* Rows */
+    .section{padding:0 20px;margin-bottom:36px;}
+    .section-hd{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+    .section-hd h2{font-family:var(--ff-display);font-size:22px;letter-spacing:.06em;}
+    .section-hd a{font-size:12px;color:var(--accent);margin-left:auto;text-decoration:none;}
+    .row{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none;}
+    .row::-webkit-scrollbar{display:none;}
+
+    /* Cards */
+    .card{flex-shrink:0;width:150px;border-radius:10px;overflow:hidden;background:var(--bg2);cursor:pointer;transition:transform .15s,box-shadow .15s;}
+    .card:hover{transform:translateY(-4px) scale(1.03);box-shadow:0 12px 32px rgba(0,0,0,.55);}
+    .card-img{width:100%;height:225px;object-fit:cover;background:var(--bg3);}
+    .card-body{padding:8px 10px 10px;}
+    .card-title{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px;}
+    .card-sub{font-size:11px;color:var(--text2);}
+    .card-skel{background:linear-gradient(90deg,var(--bg2) 25%,var(--bg3) 50%,var(--bg2) 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;}
+    @keyframes shimmer{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
+
+    /* Modal */
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(6px);}
+    .modal{background:var(--bg2);border-radius:16px;width:100%;max-width:860px;max-height:90vh;overflow-y:auto;position:relative;}
+    .modal-close{position:absolute;top:14px;right:14px;background:rgba(0,0,0,.5);border:none;color:var(--text2);width:34px;height:34px;border-radius:50%;font-size:20px;display:flex;align-items:center;justify-content:center;z-index:10;}
+    .modal-close:hover{color:var(--text);background:rgba(0,0,0,.8);}
+    .modal-top{position:relative;height:280px;background:var(--bg3);}
+    .modal-backdrop{width:100%;height:100%;object-fit:cover;filter:brightness(.4);}
+    .modal-grad{position:absolute;inset:0;background:linear-gradient(to top,var(--bg2) 0%,transparent 60%);}
+    .modal-info{padding:0 24px 24px;}
+    .modal-title{font-family:var(--ff-display);font-size:clamp(22px,4vw,36px);letter-spacing:.04em;margin-bottom:8px;}
+    .modal-meta{display:flex;gap:12px;align-items:center;color:var(--text2);font-size:12px;margin-bottom:14px;flex-wrap:wrap;}
+    .modal-meta .rating{color:var(--star);}
+    .modal-desc{font-size:13px;line-height:1.65;color:var(--text2);margin-bottom:20px;}
+    .modal-btns{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px;}
+
+    /* Episode list */
+    .ep-section{margin-top:8px;}
+    .ep-section h3{font-size:14px;font-weight:600;margin-bottom:10px;color:var(--text2);}
+    .season-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+    .season-tab{padding:5px 14px;border-radius:20px;border:1px solid var(--muted);background:none;color:var(--text2);font-size:12px;transition:all .15s;}
+    .season-tab.on,.season-tab:hover{background:var(--accent);border-color:var(--accent);color:#0c1016;}
+    .ep-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;}
+    .ep-item{background:var(--bg3);border-radius:8px;padding:10px 14px;cursor:pointer;display:flex;align-items:center;gap:10px;transition:background .15s;}
+    .ep-item:hover{background:var(--hover);}
+    .ep-num{font-family:var(--ff-display);font-size:22px;color:var(--muted);min-width:30px;}
+    .ep-info{flex:1;min-width:0;}
+    .ep-name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .ep-dur{font-size:11px;color:var(--text2);}
+
+    /* Player */
+    .player-wrap{position:fixed;inset:0;background:#000;z-index:300;display:flex;flex-direction:column;}
+    .player-topbar{display:flex;align-items:center;gap:14px;padding:10px 16px;background:rgba(0,0,0,.7);position:absolute;top:0;left:0;right:0;z-index:1;}
+    .player-topbar .back-btn{background:none;border:none;color:#fff;font-size:22px;padding:4px 8px;}
+    .player-topbar .player-title{font-size:14px;font-weight:500;color:#ccc;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    #playerFrame{flex:1;width:100%;border:none;height:100%;}
+
+    /* Search */
+    .search-bar{display:flex;gap:8px;padding:0 20px;margin:16px 0 24px;}
+    .search-bar input{flex:1;background:var(--bg2);border:1px solid var(--bg3);border-radius:8px;color:var(--text);font-size:14px;padding:10px 14px;outline:none;transition:border .15s;}
+    .search-bar input:focus{border-color:var(--accent);}
+    .search-bar button{padding:10px 20px;border-radius:8px;background:var(--accent);border:none;color:#0c1016;font-weight:600;font-size:14px;}
+    .search-results{padding:0 20px;}
+    .search-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;}
+
+    /* Favs */
+    .favs-grid{padding:0 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;}
+
+    /* Auth */
+    #setup{position:fixed;inset:0;background:var(--bg);z-index:400;display:flex;align-items:center;justify-content:center;padding:20px;}
+    .auth-box{background:var(--bg2);border-radius:16px;padding:36px 32px;width:100%;max-width:400px;border:1px solid var(--bg3);}
+    .auth-box .logo{font-size:30px;margin-bottom:6px;}
+    .auth-box p{font-size:13px;color:var(--text2);margin-bottom:28px;}
+    .auth-box label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:5px;}
+    .auth-box input{width:100%;background:var(--bg3);border:1px solid var(--muted);border-radius:8px;color:var(--text);font-size:14px;padding:10px 12px;outline:none;margin-bottom:14px;transition:border .15s;}
+    .auth-box input:focus{border-color:var(--accent);}
+    .auth-box .btn{width:100%;justify-content:center;margin-top:4px;}
+    .auth-switch{text-align:center;margin-top:16px;font-size:13px;color:var(--text2);}
+    .auth-switch a{cursor:pointer;color:var(--accent);}
+    .auth-err{color:var(--danger);font-size:12px;margin-bottom:10px;display:none;}
+
+    /* Continue watching */
+    .continue-card{position:relative;}
+    .continue-card .card-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);opacity:0;transition:opacity .15s;border-radius:10px;}
+    .continue-card:hover .card-overlay{opacity:1;}
+    .continue-card .play-icon{width:44px;height:44px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;}
+    .continue-card .ep-label{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.85));padding:6px 10px 8px;border-radius:0 0 10px 10px;}
+    .continue-card .ep-label span{font-size:11px;color:var(--accent);font-weight:600;}
+    .continue-card .progress-bar{position:absolute;bottom:0;left:0;right:0;height:3px;background:rgba(255,255,255,.15);border-radius:0 0 10px 10px;overflow:hidden;}
+    .continue-card .progress-fill{height:100%;background:var(--accent);border-radius:0 0 10px 10px;}
+
+    /* Toast */
+    .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--bg3);border:1px solid var(--accent-brd);color:var(--text);font-size:13px;padding:10px 20px;border-radius:30px;z-index:999;transition:transform .3s;pointer-events:none;}
+    .toast.show{transform:translateX(-50%) translateY(0);}
+  </style>
+</head>
+<body>
+
+<!-- Auth -->
+<div id="setup">
+  <div class="auth-box">
+    <div class="logo">StreamHub</div>
+
+    <!-- Login panel -->
+    <div id="panelLogin">
+      <p>Entre para continuar</p>
+      <div id="loginErr" class="auth-err">Usuário ou senha incorretos.</div>
+      <label>Usuário</label>
+      <input type="text" id="loginUser" placeholder="seu usuário" autocomplete="username">
+      <label>Senha</label>
+      <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password">
+      <button class="btn btn-primary" id="loginBtn">Entrar</button>
+      <div class="auth-switch">Primeira vez? <a id="goFirst">Criar conta</a></div>
+    </div>
+
+    <!-- First-run panel -->
+    <div id="panelFirst" style="display:none">
+      <p>Crie sua conta para começar</p>
+      <div id="firstErr" class="auth-err">Preencha usuário e senha.</div>
+      <label>Usuário</label>
+      <input type="text" id="firstUser" placeholder="escolha um usuário" autocomplete="username">
+      <label>Senha</label>
+      <input type="password" id="firstPass" placeholder="••••••••" autocomplete="new-password">
+      <button class="btn btn-primary" id="firstBtn">Criar conta</button>
+      <div class="auth-switch">Já tem conta? <a id="goLogin">Entrar</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- App shell -->
+<nav id="nav">
+  <span class="logo" onclick="showPage('home')">StreamHub</span>
+  <div class="nav-links">
+    <button class="nb on" id="nbHome" onclick="showPage('home')">Início</button>
+    <button class="nb" id="nbMovies" onclick="showPage('movies')">Filmes</button>
+    <button class="nb" id="nbTv" onclick="showPage('tv')">Séries</button>
+    <button class="nb" id="nbFavs" onclick="showPage('favs')">Favoritos</button>
+  </div>
+  <div class="nav-actions">
+    <button class="ico-btn" id="themeBtn" title="Tema" onclick="toggleTheme()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+    </button>
+    <button class="ico-btn" onclick="showPage('search')" title="Buscar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    </button>
+    <button class="ico-btn" onclick="doLogout()" title="Sair">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    </button>
+  </div>
+</nav>
+
+<!-- Pages -->
+<div style="padding-top:58px">
+
+  <!-- Home -->
+  <div class="pg on" id="pgHome">
+    <div class="hero" id="heroBanner">
+      <div class="hero-bg" id="heroBg"></div>
+      <div class="hero-grad"></div>
+      <div class="hero-info">
+        <h1 id="heroTitle">—</h1>
+        <div class="hero-meta" id="heroMeta"></div>
+        <p class="hero-desc" id="heroDesc"></p>
+        <div class="hero-btns" id="heroBtns"></div>
+      </div>
+    </div>
+    <div class="section" id="continueSection" style="margin-top:28px;display:none">
+      <div class="section-hd"><h2>Continuar Assistindo</h2></div>
+      <div class="row" id="rowContinue"></div>
+    </div>
+    <div class="section" style="margin-top:28px">
+      <div class="section-hd"><h2>Filmes em Destaque</h2></div>
+      <div class="row" id="rowMovies"></div>
+    </div>
+    <div class="section">
+      <div class="section-hd"><h2>Séries Populares</h2></div>
+      <div class="row" id="rowTv"></div>
+    </div>
+    <div class="section">
+      <div class="section-hd"><h2>Mais Filmes</h2></div>
+      <div class="row" id="rowMovies2"></div>
+    </div>
+    <div class="section">
+      <div class="section-hd"><h2>Mais Séries</h2></div>
+      <div class="row" id="rowTv2"></div>
+    </div>
+  </div>
+
+  <!-- Movies -->
+  <div class="pg" id="pgMovies">
+    <div class="section" style="padding-top:24px">
+      <div class="section-hd"><h2>Filmes</h2></div>
+      <div class="search-bar" style="padding:0">
+        <input type="text" id="movieSearchInput" placeholder="Buscar filmes…" onkeydown="if(event.key==='Enter')searchMovies()">
+        <button onclick="searchMovies()">Buscar</button>
+      </div>
+      <div class="search-grid" id="movieGrid"></div>
+    </div>
+  </div>
+
+  <!-- TV -->
+  <div class="pg" id="pgTv">
+    <div class="section" style="padding-top:24px">
+      <div class="section-hd"><h2>Séries</h2></div>
+      <div class="search-bar" style="padding:0">
+        <input type="text" id="tvSearchInput" placeholder="Buscar séries…" onkeydown="if(event.key==='Enter')searchTv()">
+        <button onclick="searchTv()">Buscar</button>
+      </div>
+      <div class="search-grid" id="tvGrid"></div>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="pg" id="pgSearch">
+    <div class="section" style="padding-top:24px">
+      <div class="section-hd"><h2>Buscar</h2></div>
+      <div class="search-bar" style="padding:0">
+        <input type="text" id="globalSearch" placeholder="Filmes, séries…" onkeydown="if(event.key==='Enter')doGlobalSearch()">
+        <button onclick="doGlobalSearch()">Buscar</button>
+      </div>
+      <div class="search-grid" id="searchGrid"></div>
+    </div>
+  </div>
+
+  <!-- Favs -->
+  <div class="pg" id="pgFavs">
+    <div class="section" style="padding-top:24px">
+      <div class="section-hd"><h2>Favoritos</h2></div>
+    </div>
+    <div class="favs-grid" id="favsGrid"></div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay" style="display:none" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-top">
+      <img class="modal-backdrop" id="modalBg" src="" alt="" referrerpolicy="no-referrer">
+      <div class="modal-grad"></div>
+    </div>
+    <div class="modal-info">
+      <h2 class="modal-title" id="modalTitle"></h2>
+      <div class="modal-meta" id="modalMeta"></div>
+      <p class="modal-desc" id="modalDesc"></p>
+      <div class="modal-btns" id="modalBtns"></div>
+      <div id="episodeSection"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Player -->
+<div class="player-wrap" id="playerWrap" style="display:none">
+  <div class="player-topbar">
+    <button class="back-btn" onclick="closePlayer()">←</button>
+    <span class="player-title" id="playerTitle"></span>
+  </div>
+  <iframe id="playerFrame" allowfullscreen allow="autoplay; fullscreen"></iframe>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+const PLAY = 'https://embedplayapi.top/embed/';
+const IMG  = 'https://image.tmdb.org/t/p/';
+const TVMAZE = 'https://api.tvmaze.com';
+const IMDB_SUGGEST = 'https://v3.sg.media-imdb.com/suggestion/x';
+
+/* ── Registry ── */
+const REG = {};
+function reg(item) {
+  const k = item._regKey;
+  if (k && REG[k]) return k;
+  const type = item._type || 'movie';
+  const nk = `${type}_${item.id || item.imdbID}`;
+  REG[nk] = item;
+  return nk;
+}
+
+/* ── Popular movies (IMDB IDs + metadata) ── */
+const POPULAR_MOVIES = [
+  {id:'tt1375666',title:'A Origem',year:2010,rating:'8.8',poster:'https://m.media-amazon.com/images/M/MV5BMjAxMzY3NjcxNF5BMl5BanBnXkFtZTcwNTI5OTM0Mw@@._V1_SX300.jpg',desc:'Um ladrão especializado em roubar segredos do subconsciente recebe uma tarefa impossível: implantar uma ideia na mente de um CEO.'},
+  {id:'tt0816692',title:'Interestelar',year:2014,rating:'8.7',poster:'https://m.media-amazon.com/images/M/MV5BZjdkOTU3MDktN2IxOS00OGEyLWFmMjktY2FiMmZkNWIyODZiXkEyXkFqcGdeQXVyMTMxODk2OTU@._V1_SX300.jpg',desc:'Uma equipe de exploradores viaja por um buraco de minhoca no espaço na tentativa de garantir a sobrevivência da humanidade.'},
+  {id:'tt0468569',title:'Batman: O Cavaleiro das Trevas',year:2008,rating:'9.0',poster:'https://m.media-amazon.com/images/M/MV5BMTMxNTMwODM0NF5BMl5BanBnXkFtZTcwODAyMTk2Mw@@._V1_SX300.jpg',desc:'Quando o Coringa emerge do caos e começa a semear anarquia em Gotham City, Batman enfrenta uma das maiores provações.'},
+  {id:'tt0137523',title:'Clube da Luta',year:1999,rating:'8.8',poster:'https://m.media-amazon.com/images/M/MV5BNDIzNDU0YzEtYzE5Ni00ZjlkLTk5ZjgtNjM3NWE4YzA3Nzk3XkEyXkFqcGdeQXVyMjUzOTY1NTc@._V1_SX300.jpg',desc:'Um insone e um fabricante de sabão formam um clube clandestino de luta que evolui para algo muito mais perturbador.'},
+  {id:'tt0133093',title:'Matrix',year:1999,rating:'8.7',poster:'https://m.media-amazon.com/images/M/MV5BNzQzOTk3OTAtNDQ0Zi00ZTVlLTM5YTgtZjNmM2Y3NzkwNjE0XkEyXkFqcGdeQXVyNjU0OTQ0OTY@._V1_SX300.jpg',desc:'Um hacker descobre que a realidade é uma simulação criada por máquinas e junta-se a rebeldes para combatê-las.'},
+  {id:'tt1853728',title:'Django Livre',year:2012,rating:'8.4',poster:'https://m.media-amazon.com/images/M/MV5BMjIyNTQ5NjQ1OV5BMl5BanBnXkFtZTcwODg1MDU4OA@@._V1_SX300.jpg',desc:'Com a ajuda de um caçador de recompensas alemão, um escravo liberto percorre o sul dos EUA para resgatar sua esposa.'},
+  {id:'tt0109830',title:'Forrest Gump',year:1994,rating:'8.8',poster:'https://m.media-amazon.com/images/M/MV5BNWIwODRlZTUtY2U3ZS00Yzg1LWJhNzYtMmZiYmEyNmU1NjMzXkEyXkFqcGdeQXVyMTQxNzMzNDI@._V1_SX300.jpg',desc:'A vida do simplório Forrest Gump, testemunha incrível de décadas de acontecimentos históricos.'},
+  {id:'tt0110912',title:'Pulp Fiction',year:1994,rating:'8.9',poster:'https://m.media-amazon.com/images/M/MV5BNGNhMDIzZTUtNTBlZi00MTRlLWFjM2ItYzFjMTI1ZGVkNThhXkEyXkFqcGdeQXVyNzkwMjQ5NzM@._V1_SX300.jpg',desc:'Histórias entrelaçadas de assassinos, um boxeador e um gângster se cruzam em um mundo de crime.'},
+  {id:'tt0120737',title:'O Senhor dos Anéis: A Sociedade do Anel',year:2001,rating:'8.8',poster:'https://m.media-amazon.com/images/M/MV5BN2EyZjM3NzUtNWUzMi00MTgxLWI0NTctMzY4M2VlOTdjZWRiXkEyXkFqcGdeQXVyNDUzOTQ5MjY@._V1_SX300.jpg',desc:'Um hobbit recebe a tarefa épica de destruir um anel de poder antes que o mal o tome de volta.'},
+  {id:'tt0167260',title:'O Senhor dos Anéis: O Retorno do Rei',year:2003,rating:'9.0',poster:'https://m.media-amazon.com/images/M/MV5BNzA5ZDJhZWMtOGM4Ni00ZRRiLTk3ZjItZThiZTA3NTRiMTU2XkEyXkFqcGdeQXVyNzkwMjQ5NzM@._V1_SX300.jpg',desc:'Gandalf e Aragorn lideram os Homens contra Sauron enquanto Frodo chega à Montanha da Perdição.'},
+  {id:'tt0245429',title:'A Viagem de Chihiro',year:2001,rating:'9.1',poster:'https://m.media-amazon.com/images/M/MV5BMjlmZmI5MDctNDE2YS00YWE0LWE5ZWItZDBhYWQ0NTcxNWRhXkEyXkFqcGdeQXVyMTMxODk2OTU@._V1_SX300.jpg',desc:'Chihiro descobre um mundo fantástico governado por espíritos durante a mudança de sua família.'},
+  {id:'tt0172495',title:'Gladiador',year:2000,rating:'8.5',poster:'https://m.media-amazon.com/images/M/MV5BMDliMmNhNDEtODUyOS00MjNlLTgxODEtN2U3NzIxMGVkZTA1L2ltYWdlXkEyXkFqcGdeQXVyNjU0OTQ0OTY@._V1_SX300.jpg',desc:'Um general romano traído é forçado a tornar-se gladiador e planeja se vingar do imperador cruel.'},
+  {id:'tt0111161',title:'Um Sonho de Liberdade',year:1994,rating:'9.3',poster:'https://m.media-amazon.com/images/M/MV5BMDAyY2FhYjctNDc5OS00MDNlLThiMGUtY2UxYWVkNGY2ZjljXkEyXkFqcGc@._V1_SX300.jpg',desc:'Dois homens presos desenvolvem uma amizade ao longo dos anos, encontrando consolo e redenção.'},
+  {id:'tt0068646',title:'O Poderoso Chefão',year:1972,rating:'9.2',poster:'https://m.media-amazon.com/images/M/MV5BM2MyNjYxNmUtYTAwNi00MTYxLWJmNWYtYzZlODY3ZTk3OTFlXkEyXkFqcGdeQXVyNzkwMjQ5NzM@._V1_SX300.jpg',desc:'O patriarca de uma dinastia do crime organizado transfere o controle de seu império clandestino ao filho relutante.'},
+  {id:'tt0071562',title:'O Poderoso Chefão II',year:1974,rating:'9.0',poster:'https://m.media-amazon.com/images/M/MV5BMWMwMGQzZTItY2JlNC00OWZiLWIyMDctNDk2ZDQ2YjRjMWQ0XkEyXkFqcGdeQXVyNzkwMjQ5NzM@._V1_SX300.jpg',desc:'A saga continua com a ascensão do jovem Vito Corleone e a consolidação do poder de Michael.'},
+  {id:'tt0050083',title:'12 Homens e uma Sentença',year:1957,rating:'9.0',poster:'https://m.media-amazon.com/images/M/MV5BYjE4NTljOTMtOGNiMy00M2Q4LTljZDMtZGJiNDBlMzM1NTgyXkEyXkFqcGc@._V1_SX300.jpg',desc:'Um jurado dissidente tenta impedir que um grupo de homens condene um adolescente injustamente.'},
+  {id:'tt0108052',title:'A Lista de Schindler',year:1993,rating:'9.0',poster:'https://m.media-amazon.com/images/M/MV5BNDE4OTMxMTctNmRhYy00NWE2LTg3YzItYTk3M2UwOTU5Njg4XkEyXkFqcGdeQXVyNjU0OTQ0OTY@._V1_SX300.jpg',desc:'Na Polônia ocupada pelos nazistas, Oskar Schindler salva a vida de mais de mil refugiados judeus.'},
+  {id:'tt0167261',title:'O Senhor dos Anéis: As Duas Torres',year:2002,rating:'8.8',poster:'https://m.media-amazon.com/images/M/MV5BZGMxZTdjZmYtMmE2Ni00ZTdkLWI5NTgtNjlmMjBiNzU2MmI5XkEyXkFqcGdeQXVyNjU0OTQ0OTY@._V1_SX300.jpg',desc:'Enquanto Frodo e Sam continuam sua jornada, Aragorn, Legolas e Gimli perseguem os orcs.'},
+  {id:'tt0080684',title:'Star Wars: O Império Contra-Ataca',year:1980,rating:'8.7',poster:'https://m.media-amazon.com/images/M/MV5BYmU1NDRjNDgtMzhiMi00NjZmLTg5NGItZDNiZjU5NTU4OTE0XkEyXkFqcGdeQXVyNzkwMjQ5NzM@._V1_SX300.jpg',desc:'Após a destruição da Estrela da Morte, as forças imperiais expulsam os rebeldes de sua base.'},
+  {id:'tt0082971',title:'Indiana Jones e os Caçadores da Arca Perdida',year:1981,rating:'8.4',poster:'https://m.media-amazon.com/images/M/MV5BNTU2ODkyY2MtMjU1MC00NDQ1LTg4NTEtNjk0N2M0MjcyM2NiXkEyXkFqcGc@._V1_SX300.jpg',desc:'O arqueólogo aventureiro Indiana Jones embarca em uma corrida contra os nazistas para encontrar a Arca da Aliança.'},
+  {id:'tt0114369',title:'Se7en: Os Sete Crimes Capitais',year:1995,rating:'8.6',poster:'https://m.media-amazon.com/images/M/MV5BY2IzNGNiODgtN2YzNi00YWFlLTkyYjktNDY5OGFmMWVlMjdhXkEyXkFqcGc@._V1_SX300.jpg',desc:'Dois detetives investigam uma série de assassinatos brutais inspirados nos sete pecados capitais.'},
+  {id:'tt0102926',title:'O Silêncio dos Inocentes',year:1991,rating:'8.6',poster:'https://m.media-amazon.com/images/M/MV5BNjNhZTk0ZmEtNjJhMi00YzFlLWE1MmEtYzM1M2ZmMGMwMTU4XkEyXkFqcGdeQXVyNjU0OTQ0OTY@._V1_SX300.jpg',desc:'Uma jovem agente do FBI recebe a ajuda de um brilhante psicopata encarcerado para caçar um serial killer.'},
+  {id:'tt0120815',title:'O Resgate do Soldado Ryan',year:1998,rating:'8.6',poster:'https://m.media-amazon.com/images/M/MV5BZjhkMDM4MWQtZTVjZC00ZDRhLThmYTAtM2I5NzBmNmNlMzI1XkEyXkFqcGdeQXVyNDYyMDk5MTU@._V1_SX300.jpg',desc:'Após o Dia D, um grupo de soldados americanos é enviado para encontrar e trazer de volta um paraquedista.'},
+  {id:'tt0099685',title:'Os Bons Companheiros',year:1990,rating:'8.7',poster:'https://m.media-amazon.com/images/M/MV5BY2NkZjEzMDgtN2RjYy00YzM1LWI4ZmQtMjIwYjFjNmI3ZGEwXkEyXkFqcGdeQXVyNzkwMjQ5NzM@._V1_SX300.jpg',desc:'A história de Henry Hill e sua vida dentro da máfia, cobrindo relações com parceiros e rivais.'},
+  {id:'tt0054215',title:'Psicose',year:1960,rating:'8.5',poster:'https://m.media-amazon.com/images/M/MV5BNTQwNDM1YzItNDAxZC00NWY2LTk0M2UtNDIwYjE1NjUxMjA1XkEyXkFqcGc@._V1_SX300.jpg',desc:'Uma secretária em fuga se hospeda em um motel isolado administrado por um jovem perturbado e sua mãe dominadora.'},
+  {id:'tt0076759',title:'Star Wars: Uma Nova Esperança',year:1977,rating:'8.6',poster:'https://m.media-amazon.com/images/M/MV5BOGUwMDk0Y2MtNjBlNi00NmRiLTk2MWYtMGMyMDlhYmI4ZDBhXkEyXkFqcGc@._V1_SX300.jpg',desc:'Luke Skywalker se junta a aliados rebeldes para resgatar uma princesa e destruir a arma definitiva do Império.'},
+  {id:'tt0088763',title:'De Volta para o Futuro',year:1985,rating:'8.5',poster:'https://m.media-amazon.com/images/M/MV5BZmU0M2Y1OGUtZjIxNi00ZjBkLTg1MjgtOWIyNThiZWIwYjRiXkEyXkFqcGdeQXVyMTQxNzMzNDI@._V1_SX300.jpg',desc:'Marty McFly é transportado acidentalmente para 1955 em uma máquina do tempo construída por um cientista excêntrico.'},
+  {id:'tt4154796',title:'Vingadores: Ultimato',year:2019,rating:'8.4',poster:'https://m.media-amazon.com/images/M/MV5BMTc5MDE2ODcwNV5BMl5BanBnXkFtZTgwMzI2NzQ2NzM@._V1_SX300.jpg',desc:'Após os eventos devastadores de Guerra Infinita, os Vingadores restantes se reúnem para reverter as ações de Thanos.'},
+  {id:'tt4154756',title:'Vingadores: Guerra Infinita',year:2018,rating:'8.4',poster:'https://m.media-amazon.com/images/M/MV5BMjMxNjY2MDU1OV5BMl5BanBnXkFtZTgwNzY1MTUwNTM@._V1_SX300.jpg',desc:'Os Vingadores enfrentam Thanos, que busca reunir as Joias do Infinito para remodelar a realidade.'},
+  {id:'tt1392190',title:'Mad Max: Estrada da Fúria',year:2015,rating:'8.1',poster:'https://m.media-amazon.com/images/M/MV5BN2EwM2I5OWMtMGQyMi00Zjg1LWJkNTctZTdjYTA4OGUwZjMyXkEyXkFqcGdeQXVyMTMxODk2OTU@._V1_SX300.jpg',desc:'Em um mundo pós-apocalíptico, Max e Furiosa fogem de um tirano em uma perseguição épica pelo deserto.'},
+  {id:'tt0993846',title:'O Lobo de Wall Street',year:2013,rating:'8.2',poster:'https://m.media-amazon.com/images/M/MV5BMjIxMjgxNTk0MF5BMl5BanBnXkFtZTgwNjIyOTg2MDE@._V1_SX300.jpg',desc:'A história real de Jordan Belfort, um corretor de Wall Street que se recusa a cooperar com a lei e vive uma vida de excessos.'},
+  {id:'tt2380307',title:'Coco',year:2017,rating:'8.4',poster:'https://m.media-amazon.com/images/M/MV5BYjQ5NjM0Y2YtNjZkNC00ZDhkLWJjMWItN2QyNzFkMDE3ZjAxXkEyXkFqcGdeQXVyODIxMzk5NjA@._V1_SX300.jpg',desc:'Miguel sonha em se tornar músico e se encontra na Terra dos Mortos, onde busca seu tataravô músico.'},
+  {id:'tt0114814',title:'Os Suspeitos',year:1995,rating:'8.5',poster:'https://m.media-amazon.com/images/M/MV5BYTViNjMyNmUtNDFkNC00ZDRlLThmMDUtZDU2YWE4NGI2ZjVmXkEyXkFqcGdeQXVyNjU0OTQ0OTY@._V1_SX300.jpg',desc:'Um único sobrevivente conta a história sinuosa de eventos que levaram a um tiroteio em um navio.'},
+  {id:'tt6751668',title:'Parasita',year:2019,rating:'8.5',poster:'https://m.media-amazon.com/images/M/MV5BYWZjMjk3ZTItODQ2ZC00NTY5LWE0ZDYtZTI3MjcwN2Q5NTVkXkEyXkFqcGdeQXVyODk4OTc3MTY@._V1_SX300.jpg',desc:'Uma família pobre tece um plano astuto para se infiltrar na vida de uma família rica, com consequências inesperadas.'},
+  {id:'tt1745960',title:'Top Gun: Maverick',year:2022,rating:'8.2',poster:'https://m.media-amazon.com/images/M/MV5BZWYzOGEwNTgtNWU3NS00ZTQ0LWJkODUtMmVhMjIwMjA1ZmQwXkEyXkFqcGdeQXVyMjkwOTAyMDU@._V1_SX300.jpg',desc:'Após mais de 30 anos de serviço, Pete Mitchell é chamado para treinar um grupo de jovens pilotos da Marinha.'},
+  {id:'tt15398776',title:'Oppenheimer',year:2023,rating:'8.3',poster:'https://m.media-amazon.com/images/M/MV5BN2JkMDc5MGQtZjg3YS00NmFiLWIyZjAtNDQ0NDNiMjhhZDg1XkEyXkFqcGc@._V1_SX300.jpg',desc:'A história de J. Robert Oppenheimer e a criação da bomba atômica durante a Segunda Guerra Mundial.'},
+  {id:'tt1160419',title:'Duna',year:2021,rating:'8.0',poster:'https://m.media-amazon.com/images/M/MV5BMDQ0NjgyN2YtNWViNS00YjA3LTkxNDktYzFkZTExZGMxZDkxXkEyXkFqcGdeQXVyODE5NzE3OTE@._V1_SX300.jpg',desc:'Paul Atreides se junta aos nômades do deserto de Arrakis para vingar a destruição de sua família.'},
+  {id:'tt0482571',title:'O Prestígio',year:2006,rating:'8.5',poster:'https://m.media-amazon.com/images/M/MV5BMjA4NDI0MTIxNF5BMl5BanBnXkFtZTYwNTM0MzY2._V1_SX300.jpg',desc:'Dois mágicos rivais em Londres do século XIX travam uma batalha de truques cada vez mais perigosos.'},
+  {id:'tt0407887',title:'Os Infiltrados',year:2006,rating:'8.5',poster:'https://m.media-amazon.com/images/M/MV5BMTI1MTY2OTIxNV5BMl5BanBnXkFtZTYwNjQ4NjY3._V1_SX300.jpg',desc:'Um policial infiltrado na máfia e um mafioso infiltrado na polícia tentam descobrir a identidade um do outro.'},
+  {id:'tt0169547',title:'Beleza Americana',year:1999,rating:'8.3',poster:'https://m.media-amazon.com/images/M/MV5BNTBmZWJkNjctNDhiNC00MGE2LWEwMTctBkEzNDQ2ZjYxZDA0XkEyXkFqcGdeQXVyNjU0OTQ0OTY@._V1_SX300.jpg',desc:'Um pai de família suburbano passa por uma crise de meia-idade que transforma completamente a sua vida.'},
+];
+
+/* ── Popular TV shows (TVMaze IDs + IMDB IDs) ── */
+const POPULAR_TV = [
+  {id:82,_imdbId:'tt0903747',title:'Breaking Bad',year:2008,rating:'9.5',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/501/1253519.jpg',desc:'Um professor de química do ensino médio começa a produzir metanfetamina após ser diagnosticado com câncer.'},
+  {id:169,_imdbId:'tt0944947',title:'Game of Thrones',year:2011,rating:'9.3',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/498/1245274.jpg',desc:'Nove famílias nobres lutam pelo controle das terras de Westeros enquanto uma ameaça antiga se ergue ao norte.'},
+  {id:530,_imdbId:'tt1520211',title:'The Walking Dead',year:2010,rating:'8.1',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/424/1061900.jpg',desc:'Um grupo de sobreviventes luta para manter a humanidade em um mundo dominado por mortos-vivos.'},
+  {id:305,_imdbId:'tt2306299',title:'Vikings',year:2013,rating:'8.5',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/290/725789.jpg',desc:'A saga do lendário guerreiro nórdico Ragnar Lothbrok e suas incursões na Inglaterra.'},
+  {id:73,_imdbId:'tt0773262',title:'Dexter',year:2006,rating:'8.7',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/430/1076780.jpg',desc:'Dexter Morgan é um perito forense de dia e serial killer de criminosos à noite.'},
+  {id:1371,_imdbId:'tt4574334',title:'Stranger Things',year:2016,rating:'8.7',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/449/1122794.jpg',desc:'Uma criança desaparece e seus amigos enfrentam forças sobrenaturais em uma pequena cidade de Indiana.'},
+  {id:431,_imdbId:'tt0386676',title:'The Office',year:2005,rating:'9.0',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/85/213184.jpg',desc:'Um documentário acompanha o dia a dia dos funcionários de uma empresa de papel em Scranton, Pensilvânia.'},
+  {id:83,_imdbId:'tt0141842',title:'The Sopranos',year:1999,rating:'9.2',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/489/1224694.jpg',desc:'O chefe da máfia Tony Soprano tenta equilibrar as exigências de sua vida pessoal e criminal.'},
+  {id:66,_imdbId:'tt1475582',title:'Sherlock',year:2010,rating:'9.1',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/481/1203674.jpg',desc:'Uma versão moderna de Sherlock Holmes e Dr. Watson resolvendo crimes na Londres contemporânea.'},
+  {id:335,_imdbId:'tt1856010',title:'House of Cards',year:2013,rating:'8.6',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/155/387771.jpg',desc:'Um político ambicioso e sua esposa manipulam o caminho até a Casa Branca sem medir consequências.'},
+  {id:526,_imdbId:'tt0460649',title:'How I Met Your Mother',year:2005,rating:'8.3',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/469/1173871.jpg',desc:'Ted Mosby conta aos filhos a longa história de como conheceu a mãe deles em Nova York.'},
+  {id:22,_imdbId:'tt1632701',title:'Suits',year:2011,rating:'8.5',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/469/1174031.jpg',desc:'Um brilhante estudante de direito sem diploma é contratado por um dos melhores advogados de Nova York.'},
+  {id:1,_imdbId:'tt0898266',title:'Under the Dome',year:2013,rating:'6.5',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/81/202627.jpg',desc:'Uma cúpula transparente e indestrutível isola uma pequena cidade, prendendo os moradores dentro.'},
+  {id:316,_imdbId:'tt0460681',title:'Supernatural',year:2005,rating:'8.4',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/445/1113246.jpg',desc:'Dois irmãos percorrem o país caçando demônios, fantasmas e criaturas sobrenaturais.'},
+  {id:4,_imdbId:'tt2193021',title:'Arrow',year:2012,rating:'7.5',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/213/534017.jpg',desc:'Oliver Queen retorna a Starling City como um vigilante mascarado para combater o crime e a corrupção.'},
+  {id:143,_imdbId:'tt0455275',title:'Prison Break',year:2005,rating:'8.3',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/433/1083070.jpg',desc:'Um engenheiro elabora um plano complexo para ajudar seu irmão, condenado injustamente, a escapar da prisão.'},
+  {id:1733,_imdbId:'tt5071412',title:'Ozark',year:2017,rating:'8.5',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/396/992002.jpg',desc:'Um consultor financeiro de Chicago é forçado a lavar dinheiro para um cartel de drogas no interior do Missouri.'},
+  {id:17128,_imdbId:'tt7366338',title:'Chernobyl',year:2019,rating:'9.4',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/196/490098.jpg',desc:'A história real do desastre nuclear de Chernobyl em 1986 e os heróicos esforços para conter a catástrofe.'},
+  {id:216,_imdbId:'tt0411008',title:'Lost',year:2004,rating:'8.3',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/464/1161696.jpg',desc:'Sobreviventes de um acidente aéreo descobrem que a ilha deserta esconde mistérios sobrenaturais.'},
+  {id:44778,_imdbId:'tt11198330',title:'House of the Dragon',year:2022,rating:'8.4',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/476/1191437.jpg',desc:'A guerra civil dos Targaryen 200 anos antes dos eventos de Game of Thrones.'},
+  {id:32028,_imdbId:'tt8111088',title:'The Mandalorian',year:2019,rating:'8.7',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/503/1258878.jpg',desc:'Um caçador de recompensas solitário no limite do território da República Galáctica protege uma misteriosa criança.'},
+  {id:175,_imdbId:'tt1844624',title:'American Horror Story',year:2011,rating:'8.0',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/476/1191310.jpg',desc:'Série antológica de terror que apresenta uma história diferente a cada temporada.'},
+  {id:6,_imdbId:'tt0411008',title:'The 100',year:2014,rating:'7.6',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/257/642785.jpg',desc:'97 anos após uma guerra nuclear, 100 jovens delinquentes são enviados de volta à Terra para colonizá-la.'},
+  {id:2993,_imdbId:'tt4786824',title:'The Crown',year:2016,rating:'8.6',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/480/1200832.jpg',desc:'A vida da Rainha Elizabeth II desde sua coroação até os dias atuais, cobrindo eventos históricos.'},
+];
+
+/* ── State ── */
+let FAVS = [];
+let HISTORY = [];
+let currentTvItem = null;
+let currentSeason = 1;
+let tvSeasons = {};
+
+/* ── Utils ── */
+function $(id){ return document.getElementById(id); }
+function toast(msg, dur=2600){
+  const t=$('toast'); t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), dur);
+}
+function skelCards(n){
+  return Array(n).fill(0).map(()=>`<div class="card card-skel" style="pointer-events:none"><div class="card-img"></div><div class="card-body"><div style="height:12px;background:var(--bg3);border-radius:4px;margin-bottom:6px"></div><div style="height:10px;background:var(--bg3);border-radius:4px;width:60%"></div></div></div>`).join('');
+}
+function tvImg(item){
+  return item.image?.medium || item.image?.original || '';
+}
+function tvName(item){ return item.name || item.show?.name || ''; }
+
+/* ── Auth ── */
+function init(){
+  const hasAccount = !!localStorage.getItem('sh_user');
+  if(!hasAccount){
+    $('panelLogin').style.display='none';
+    $('panelFirst').style.display='';
+    return;
+  }
+  if(sessionStorage.getItem('sh_logged')==='1'){ enterApp(); return; }
+  $('panelLogin').style.display='';
+  $('panelFirst').style.display='none';
+}
+function enterApp(){
+  FAVS = JSON.parse(localStorage.getItem('sh_favs')||'[]');
+  HISTORY = JSON.parse(localStorage.getItem('sh_history')||'[]');
+  sessionStorage.setItem('sh_logged','1');
+  $('setup').style.display='none';
+  $('rowMovies').innerHTML=skelCards(8);
+  $('rowTv').innerHTML=skelCards(8);
+  loadHome();
+}
+$('loginBtn').onclick=function(){
+  const u=$('loginUser').value.trim(), p=$('loginPass').value;
+  if(u===localStorage.getItem('sh_user') && p===localStorage.getItem('sh_pass')){
+    $('loginErr').style.display='none'; enterApp();
+  } else {
+    $('loginErr').style.display='';
+  }
+};
+$('firstBtn').onclick=function(){
+  const u=$('firstUser').value.trim(), p=$('firstPass').value;
+  if(!u||!p){ $('firstErr').style.display=''; return; }
+  $('firstErr').style.display='none';
+  localStorage.setItem('sh_user',u);
+  localStorage.setItem('sh_pass',p);
+  enterApp();
+};
+$('goFirst').onclick=function(){ $('panelLogin').style.display='none'; $('panelFirst').style.display=''; };
+$('goLogin').onclick=function(){ $('panelFirst').style.display='none'; $('panelLogin').style.display=''; };
+function doLogout(){ sessionStorage.removeItem('sh_logged'); location.reload(); }
+
+/* ── Theme ── */
+function toggleTheme(){
+  const r=document.documentElement;
+  r.dataset.theme = r.dataset.theme==='light' ? '' : 'light';
+}
+window.addEventListener('scroll',()=>{
+  document.getElementById('nav').classList.toggle('scrolled', window.scrollY>10);
+});
+
+/* ── Pages ── */
+function showPage(name){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  const map={home:'pgHome',movies:'pgMovies',tv:'pgTv',search:'pgSearch',favs:'pgFavs'};
+  const nbMap={home:'nbHome',movies:'nbMovies',tv:'nbTv'};
+  $(map[name]).classList.add('on');
+  if(nbMap[name]) $(nbMap[name]).classList.add('on');
+  window.scrollTo(0,0);
+  if(name==='movies' && !$('movieGrid').children.length) loadMoviesPage();
+  if(name==='tv' && !$('tvGrid').children.length) loadTvPage();
+  if(name==='favs') loadFavs();
+}
+
+/* ── TVMaze ── */
+async function tvmaze(path){
+  try{
+    const r=await fetch(TVMAZE+path);
+    if(!r.ok) return null;
+    return r.json();
+  }catch(e){ return null; }
+}
+
+/* ── Home ── */
+function renderMovieRow(movies, rowId){
+  $(rowId).innerHTML = movies.map(m=>{
+    const k=`movie_${m.id}`;
+    REG[k]={...m,_type:'movie'};
+    return cardHTML({id:m.id,title:m.title,year:m.year,poster:m.poster,_type:'movie',_regKey:k});
+  }).join('');
+}
+function renderTvRow(shows, rowId){
+  $(rowId).innerHTML = shows.map(s=>{
+    const k=`tv_${s.id}`;
+    REG[k]={...s,_type:'tv',_imdbId:s._imdbId||s.externals?.imdb||null,name:s.title||s.name};
+    return cardHTML({id:s.id,title:s.title||s.name,year:s.year||(s.premiered||'').slice(0,4),poster:s.poster||tvImg(s),_type:'tv',rating:s.rating?.average||s.rating||'',_regKey:k});
+  }).join('');
+}
+async function loadHome(){
+  renderMovieRow(POPULAR_MOVIES.slice(0,15), 'rowMovies');
+  renderMovieRow(POPULAR_MOVIES.slice(15), 'rowMovies2');
+  renderTvRow(POPULAR_TV.slice(0,12), 'rowTv');
+  renderTvRow(POPULAR_TV.slice(12), 'rowTv2');
+
+  // Hero from random top movie
+  const heroIdx=Math.floor(Math.random()*Math.min(6,POPULAR_MOVIES.length));
+  const hero=POPULAR_MOVIES[heroIdx];
+  $('heroBg').style.backgroundImage=`url(${hero.poster})`;
+  $('heroTitle').textContent=hero.title;
+  $('heroMeta').innerHTML=`<span>${hero.year}</span><span class="rating">★ ${hero.rating}</span>`;
+  $('heroDesc').textContent=hero.desc;
+  const hk=`movie_${hero.id}`;
+  $('heroBtns').innerHTML=`<button class="btn btn-primary" onclick="openItem('${hk}')">▶ Assistir</button><button class="btn btn-secondary" onclick="openModal('${hk}')">ℹ Detalhes</button>`;
+
+  renderContinue();
+}
+
+/* ── Cards ── */
+function cardHTML(item){
+  const k=item._regKey||`${item._type||'movie'}_${item.id}`;
+  REG[k]={...item,_type:item._type||'movie'};
+  const img=item.poster||'';
+  const title=item.title||item.name||'';
+  const sub=item.year||'';
+  return `<div class="card" onclick="openModal('${k}')">
+    <img class="card-img" src="${img}" alt="${title}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.background='var(--bg3)'">
+    <div class="card-body">
+      <div class="card-title">${title}</div>
+      <div class="card-sub">${sub}</div>
+    </div>
+  </div>`;
+}
+
+/* ── Movies page ── */
+function loadMoviesPage(){
+  $('movieGrid').innerHTML = POPULAR_MOVIES.map(m=>{
+    const k=`movie_${m.id}`;
+    REG[k]={...m,_type:'movie'};
+    return cardHTML({...m,_type:'movie',_regKey:k});
+  }).join('');
+}
+
+async function searchMovies(){
+  const q=$('movieSearchInput').value.trim(); if(!q) return;
+  $('movieGrid').innerHTML=skelCards(6);
+  // Use IMDB suggestion API
+  const letter=encodeURIComponent(q[0].toLowerCase());
+  const enc=encodeURIComponent(q);
+  try{
+    const r=await fetch(`https://v3.sg.media-imdb.com/suggestion/${letter}/${enc}.json`);
+    const data=await r.json();
+    const items=(data.d||[]).filter(x=>x.qid==='movie'||x.qid==='tvMovie').slice(0,20);
+    if(!items.length){ $('movieGrid').innerHTML='<p style="color:var(--text2);grid-column:1/-1">Nenhum resultado.</p>'; return; }
+    $('movieGrid').innerHTML=items.map(x=>{
+      const k=`movie_${x.id}`;
+      const obj={id:x.id,title:x.l,year:x.y||'',poster:x.i?.imageUrl||'',_type:'movie',desc:x.s||''};
+      REG[k]=obj;
+      return cardHTML({...obj,_regKey:k});
+    }).join('');
+  }catch(e){
+    $('movieGrid').innerHTML='<p style="color:var(--danger);grid-column:1/-1">Erro na busca.</p>';
+  }
+}
+
+/* ── TV page ── */
+function loadTvPage(){
+  $('tvGrid').innerHTML=POPULAR_TV.map(s=>{
+    const k=`tv_${s.id}`;
+    REG[k]={...s,_type:'tv',_imdbId:s._imdbId||null,name:s.title};
+    return cardHTML({id:s.id,title:s.title,year:s.year,poster:s.poster,_type:'tv',rating:s.rating||'',_regKey:k});
+  }).join('');
+}
+
+async function searchTv(){
+  const q=$('tvSearchInput').value.trim(); if(!q) return;
+  $('tvGrid').innerHTML=skelCards(6);
+  const data=await tvmaze(`/search/shows?q=${encodeURIComponent(q)}`)||[];
+  const items=data.map(x=>x.show||x);
+  if(!items.length){ $('tvGrid').innerHTML='<p style="color:var(--text2);grid-column:1/-1">Nenhum resultado.</p>'; return; }
+  $('tvGrid').innerHTML=items.slice(0,20).map(s=>{
+    const k=`tv_${s.id}`;
+    REG[k]={...s,_type:'tv',_imdbId:s.externals?.imdb||null};
+    return cardHTML({id:s.id,title:s.name,year:(s.premiered||'').slice(0,4),poster:tvImg(s),_type:'tv',rating:s.rating?.average||'',_regKey:k});
+  }).join('');
+}
+
+/* ── Global search ── */
+async function doGlobalSearch(){
+  const q=$('globalSearch').value.trim(); if(!q) return;
+  $('searchGrid').innerHTML=skelCards(8);
+
+  const [tvData, movieResp] = await Promise.allSettled([
+    tvmaze(`/search/shows?q=${encodeURIComponent(q)}`),
+    fetch(`https://v3.sg.media-imdb.com/suggestion/${encodeURIComponent(q[0].toLowerCase())}/${encodeURIComponent(q)}.json`).then(r=>r.json())
+  ]);
+
+  let html='';
+  const tvItems=(tvData.status==='fulfilled'?tvData.value||[]:[]).map(x=>x.show||x);
+  tvItems.slice(0,8).forEach(s=>{
+    const k=`tv_${s.id}`; REG[k]={...s,_type:'tv',_imdbId:s.externals?.imdb||null};
+    html+=cardHTML({id:s.id,title:s.name,year:(s.premiered||'').slice(0,4),poster:tvImg(s),_type:'tv',_regKey:k});
+  });
+  const mItems=(movieResp.status==='fulfilled'?(movieResp.value.d||[]).filter(x=>x.qid==='movie'):[]);
+  mItems.slice(0,8).forEach(x=>{
+    const k=`movie_${x.id}`;
+    REG[k]={id:x.id,title:x.l,year:x.y||'',poster:x.i?.imageUrl||'',_type:'movie'};
+    html+=cardHTML({id:x.id,title:x.l,year:x.y||'',poster:x.i?.imageUrl||'',_type:'movie',_regKey:k});
+  });
+  $('searchGrid').innerHTML=html||'<p style="color:var(--text2);grid-column:1/-1">Nenhum resultado.</p>';
+}
+
+/* ── Modal ── */
+async function openModal(key){
+  const item=REG[key]; if(!item) return;
+  $('modalOverlay').style.display='flex';
+  document.body.style.overflow='hidden';
+
+  const title=item.title||item.name||'';
+  const year=item.year||(item.premiered||'').slice(0,4)||'';
+  const rating=item.rating||item.rating?.average||'';
+  const desc=item.desc||item.summary?.replace(/<[^>]+>/g,'')||'';
+  const poster=item.poster||tvImg(item)||'';
+
+  $('modalBg').src=poster;
+  $('modalTitle').textContent=title;
+  $('modalDesc').textContent=desc||'Sem descrição disponível.';
+  $('modalMeta').innerHTML=`${year?`<span>${year}</span>`:''}${rating?`<span class="rating">★ ${rating}</span>`:''}`;
+
+  const isFav=FAVS.includes(key);
+  const favLabel=isFav?'♥ Favorito':'♡ Favoritar';
+
+  if(item._type==='movie'){
+    $('modalBtns').innerHTML=`
+      <button class="btn btn-primary" onclick="openItem('${key}')">▶ Assistir</button>
+      <button class="btn btn-ghost" id="favBtn" onclick="toggleFav('${key}')">${favLabel}</button>`;
+    $('episodeSection').innerHTML='';
+  } else {
+    $('modalBtns').innerHTML=`<button class="btn btn-ghost" id="favBtn" onclick="toggleFav('${key}')">${favLabel}</button>`;
+    currentTvItem=item;
+    $('episodeSection').innerHTML='<p style="color:var(--text2);font-size:13px">Carregando episódios…</p>';
+    loadEpisodes(item.id);
+  }
+}
+function closeModal(){
+  $('modalOverlay').style.display='none';
+  document.body.style.overflow='';
+}
+
+/* ── Episodes ── */
+async function loadEpisodes(showId){
+  const eps=await tvmaze(`/shows/${showId}/episodes`)||[];
+  if(!eps.length){ $('episodeSection').innerHTML='<p style="color:var(--text2);font-size:13px">Nenhum episódio encontrado.</p>'; return; }
+  tvSeasons={};
+  eps.forEach(e=>{ if(!tvSeasons[e.season]) tvSeasons[e.season]=[]; tvSeasons[e.season].push(e); });
+  currentSeason=Math.min(...Object.keys(tvSeasons).map(Number));
+  renderEpisodes();
+}
+function renderEpisodes(){
+  const seasons=Object.keys(tvSeasons).sort((a,b)=>a-b);
+  const tabs=seasons.map(s=>`<button class="season-tab ${Number(s)===currentSeason?'on':''}" onclick="currentSeason=${s};renderEpisodes()">T${s}</button>`).join('');
+  const eps=tvSeasons[currentSeason]||[];
+  const grid=eps.map(e=>{
+    const embedId=currentTvItem._imdbId||currentTvItem.id;
+    return `<div class="ep-item" onclick="playTv('${embedId}',${e.season},${e.number})">
+      <span class="ep-num">${String(e.number).padStart(2,'0')}</span>
+      <div class="ep-info">
+        <div class="ep-name">${e.name||`Episódio ${e.number}`}</div>
+        <div class="ep-dur">${e.runtime?e.runtime+'min':''}</div>
+      </div>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+    </div>`;
+  }).join('');
+  $('episodeSection').innerHTML=`<div class="ep-section"><h3>Temporadas</h3><div class="season-tabs">${tabs}</div><div class="ep-grid">${grid}</div></div>`;
+}
+
+/* ── History / Continue watching ── */
+function saveHistory(entry){
+  const idx=HISTORY.findIndex(h=>h.key===entry.key);
+  if(idx!==-1) HISTORY.splice(idx,1);
+  HISTORY.unshift(entry);
+  if(HISTORY.length>30) HISTORY.length=30;
+  localStorage.setItem('sh_history',JSON.stringify(HISTORY));
+}
+function removeHistory(key){
+  HISTORY=HISTORY.filter(h=>h.key!==key);
+  localStorage.setItem('sh_history',JSON.stringify(HISTORY));
+  renderContinue();
+}
+function renderContinue(){
+  if(!HISTORY.length){ $('continueSection').style.display='none'; return; }
+  $('continueSection').style.display='';
+  $('rowContinue').innerHTML=HISTORY.slice(0,12).map(h=>{
+    const sub=h.type==='tv'?`T${h.season}E${h.episode}`:h.year||'';
+    return `<div class="card continue-card" onclick="resumePlay('${h.key}')">
+      <div class="card-overlay">
+        <div class="play-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="#0c1016"><polygon points="6 3 20 12 6 21"/></svg></div>
+      </div>
+      <img class="card-img" src="${h.poster||''}" alt="${h.title}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.background='var(--bg3)'">
+      <div class="card-body">
+        <div class="card-title">${h.title}</div>
+        <div class="card-sub">${sub}</div>
+      </div>
+      <button onclick="event.stopPropagation();removeHistory('${h.key}')" style="position:absolute;top:6px;right:6px;background:rgba(0,0,0,.6);border:none;color:var(--text2);width:22px;height:22px;border-radius:50%;font-size:13px;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s;" onmouseenter="this.style.opacity=1" onmouseleave="this.style.opacity=0" title="Remover">✕</button>
+    </div>`;
+  }).join('');
+}
+function resumePlay(key){
+  const h=HISTORY.find(x=>x.key===key); if(!h) return;
+  if(h.type==='tv'){
+    playTv(h.embedId, h.season, h.episode, h.title);
+  } else {
+    playMovie(h.embedId, h.title);
+  }
+}
+
+/* ── Play ── */
+function openItem(key){
+  const item=REG[key]; if(!item) return;
+  if(item._type==='tv'){
+    closeModal();
+    $('modalOverlay').style.display='flex';
+    document.body.style.overflow='hidden';
+    openModal(key);
+  } else {
+    playMovie(item.id, item.title||item.name||'');
+  }
+}
+function playMovie(id, title, poster){
+  closeModal();
+  const item=REG[`movie_${id}`];
+  saveHistory({key:`movie_${id}`,type:'movie',embedId:id,title:title,poster:poster||(item?item.poster:''),year:item?item.year:'',ts:Date.now()});
+  $('playerTitle').textContent=title;
+  $('playerFrame').src=PLAY+id;
+  $('playerWrap').style.display='flex';
+  document.body.style.overflow='hidden';
+}
+function playTv(embedId, season, episode, titleOverride){
+  const item=currentTvItem;
+  const title=titleOverride||(item?item.name||'Série':'Série');
+  const poster=item?tvImg(item):'';
+  const tvKey=`tv_${embedId}_s${season}`;
+  saveHistory({key:tvKey,type:'tv',embedId:embedId,title:title,poster:poster,season:season,episode:episode,ts:Date.now()});
+  closeModal();
+  $('playerTitle').textContent=`${title} — T${season}E${episode}`;
+  $('playerFrame').src=`${PLAY}${embedId}/${season}/${episode}`;
+  $('playerWrap').style.display='flex';
+  document.body.style.overflow='hidden';
+}
+function closePlayer(){
+  $('playerWrap').style.display='none';
+  $('playerFrame').src='';
+  document.body.style.overflow='';
+  renderContinue();
+}
+
+/* ── Favs ── */
+function toggleFav(key){
+  const idx=FAVS.indexOf(key);
+  if(idx===-1){ FAVS.push(key); toast('Adicionado aos favoritos'); }
+  else { FAVS.splice(idx,1); toast('Removido dos favoritos'); }
+  localStorage.setItem('sh_favs',JSON.stringify(FAVS));
+  const btn=$('favBtn');
+  if(btn) btn.textContent=FAVS.includes(key)?'♥ Favorito':'♡ Favoritar';
+}
+function loadFavs(){
+  if(!FAVS.length){ $('favsGrid').innerHTML='<p style="color:var(--text2);padding:0 20px">Nenhum favorito ainda.</p>'; return; }
+  $('favsGrid').innerHTML=FAVS.map(k=>{
+    const item=REG[k]; if(!item) return '';
+    return cardHTML({...item,_regKey:k});
+  }).filter(Boolean).join('');
+}
+
+/* ── Boot ── */
+init();
+</script>
+</body>
+</html>
