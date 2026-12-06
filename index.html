@@ -816,9 +816,10 @@ function playMovie(id, title, poster){
 }
 function playTv(embedId, season, episode, titleOverride){
   const item=currentTvItem;
-  const title=titleOverride||(item?item.name||'Série':'Série');
-  const poster=item?tvImg(item):'';
   const tvKey=`tv_${embedId}_s${season}`;
+  const prev=HISTORY.find(h=>h.key===tvKey);
+  const title=titleOverride||(item?item.title||item.name||'Série':'Série');
+  const poster=(titleOverride&&prev?.poster)||(item?item.poster||tvImg(item):'');
   saveHistory({key:tvKey,type:'tv',embedId:embedId,title:title,poster:poster,season:season,episode:episode,ts:Date.now()});
   closeModal();
   $('playerTitle').textContent=`${title} — T${season}E${episode}`;
