@@ -64,7 +64,7 @@
       .hero-poster{display:none;}
       .hero-bg{inset:0;filter:brightness(.45);background-position:center top;}
     }
-    @media(prefers-reduced-motion:reduce){.hero-bg,.hero-info,.hero-poster,.hero-dot{transition:none;}}
+    @media(prefers-reduced-motion:reduce){.hero-dot{transition:none;}}
     .hero-info h1{font-family:var(--ff-display);font-size:clamp(32px,5vw,56px);letter-spacing:.04em;line-height:1;margin-bottom:10px;}
     .hero-meta{display:flex;gap:12px;align-items:center;color:var(--text2);font-size:13px;margin-bottom:14px;flex-wrap:wrap;}
     .hero-meta .rating{color:var(--star);font-weight:600;}
@@ -627,7 +627,6 @@ function heroInit(){
 }
 function heroArm(){
   clearInterval(heroTimer);
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   heroTimer=setInterval(()=>{
     if(heroHover||document.hidden||!$('pgHome').classList.contains('on')||$('playerWrap').style.display==='flex'||$('modalOverlay').style.display==='flex') return;
     heroShow((heroIdx+1)%heroList.length);
