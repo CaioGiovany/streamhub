@@ -45,10 +45,26 @@
     .pg.on{display:block;}
 
     /* Hero */
-    .hero{position:relative;height:520px;display:flex;align-items:flex-end;overflow:hidden;background:var(--bg2);}
-    .hero-bg{position:absolute;inset:0;background-size:cover;background-position:center top;filter:brightness(.45);}
-    .hero-grad{position:absolute;inset:0;background:linear-gradient(to top,var(--bg) 0%,transparent 55%);}
-    .hero-info{position:relative;padding:0 28px 36px;max-width:640px;}
+    .hero{position:relative;height:520px;display:flex;align-items:flex-end;overflow:hidden;background:#0c1016;--text:#e8eaed;--text2:#aab2be;color:var(--text);}
+    .hero-bg{position:absolute;inset:-56px;background-size:cover;background-position:center 25%;filter:blur(30px) brightness(.5) saturate(1.15);opacity:0;transition:opacity .9s ease;}
+    .hero-bg.on{opacity:1;}
+    .hero-grad{position:absolute;inset:0;background:linear-gradient(to top,#0c1016 0%,transparent 45%),linear-gradient(to right,rgba(12,16,22,.6) 0%,transparent 60%);}
+    .hero-info{position:relative;z-index:2;padding:0 28px 52px;max-width:640px;transition:opacity .3s ease;}
+    .hero-poster{position:absolute;z-index:1;right:max(28px,8vw);bottom:52px;height:400px;aspect-ratio:2/3;object-fit:cover;border-radius:12px;box-shadow:0 24px 60px rgba(0,0,0,.55);transition:opacity .3s ease;}
+    .hero.swap .hero-info,.hero.swap .hero-poster{opacity:0;}
+    .hero-dots{position:absolute;z-index:3;left:28px;bottom:12px;display:flex;gap:6px;}
+    .hero-dot{position:relative;width:14px;height:24px;padding:0;border:none;background:none;cursor:pointer;transition:width .3s ease;}
+    .hero-dot::after{content:'';position:absolute;left:0;right:0;top:10px;height:4px;border-radius:2px;background:rgba(255,255,255,.35);transition:background .3s ease;}
+    .hero-dot.on{width:30px;}
+    .hero-dot.on::after{background:var(--accent);}
+    .hero-ctrl{position:absolute;z-index:3;right:28px;bottom:8px;display:flex;gap:8px;}
+    .hero-nav{width:34px;height:34px;border-radius:50%;border:none;background:rgba(255,255,255,.12);color:#fff;font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer;transition:background .15s;}
+    .hero-nav:hover{background:rgba(255,255,255,.26);}
+    @media(max-width:760px){
+      .hero-poster{display:none;}
+      .hero-bg{inset:0;filter:brightness(.45);background-position:center top;}
+    }
+    @media(prefers-reduced-motion:reduce){.hero-bg,.hero-info,.hero-poster,.hero-dot{transition:none;}}
     .hero-info h1{font-family:var(--ff-display);font-size:clamp(32px,5vw,56px);letter-spacing:.04em;line-height:1;margin-bottom:10px;}
     .hero-meta{display:flex;gap:12px;align-items:center;color:var(--text2);font-size:13px;margin-bottom:14px;flex-wrap:wrap;}
     .hero-meta .rating{color:var(--star);font-weight:600;}
@@ -218,13 +234,20 @@
   <!-- Home -->
   <div class="pg on" id="pgHome">
     <div class="hero" id="heroBanner">
-      <div class="hero-bg" id="heroBg"></div>
+      <div class="hero-bg" id="heroBgA"></div>
+      <div class="hero-bg" id="heroBgB"></div>
       <div class="hero-grad"></div>
       <div class="hero-info">
         <h1 id="heroTitle">—</h1>
         <div class="hero-meta" id="heroMeta"></div>
         <p class="hero-desc" id="heroDesc"></p>
         <div class="hero-btns" id="heroBtns"></div>
+      </div>
+      <img class="hero-poster" id="heroPoster" alt="" referrerpolicy="no-referrer">
+      <div class="hero-dots" id="heroDots"></div>
+      <div class="hero-ctrl">
+        <button class="hero-nav" aria-label="Filme anterior" onclick="heroStep(-1)">‹</button>
+        <button class="hero-nav" aria-label="Próximo filme" onclick="heroStep(1)">›</button>
       </div>
     </div>
     <div class="section" id="continueSection" style="margin-top:28px;display:none">
@@ -583,16 +606,64 @@ async function loadHome(){
   renderTvRow(TRENDING_TV, 'rowTv');
   renderTvRow(POPULAR_TV, 'rowTv2');
 
-  const heroPool=TRENDING_MOVIES.filter(m=>Number(m.rating)>=7.5);
-  const hero=heroPool[Math.floor(Math.random()*heroPool.length)];
-  $('heroBg').style.backgroundImage=`url(${hero.poster})`;
-  $('heroTitle').textContent=hero.title;
-  $('heroMeta').innerHTML=`<span>${hero.year}</span><span class="rating">★ ${hero.rating}</span>`;
-  $('heroDesc').textContent=hero.desc;
-  const hk=`movie_${hero.id}`;
-  $('heroBtns').innerHTML=`<button class="btn btn-primary" onclick="openItem('${hk}')">▶ Assistir</button><button class="btn btn-secondary" onclick="openModal('${hk}')">ℹ Detalhes</button>`;
-
+  heroInit();
   renderContinue();
+}
+
+/* ── Hero carousel ── */
+let heroList=[], heroIdx=0, heroTimer=null, heroHover=false, heroLayer=1;
+const hiRes=u=>(u||'').replace(/\._V1_.*\.jpg$/,'._V1_SX900.jpg').replace('/medium_portrait/','/original_untouched/');
+function heroInit(){
+  heroList=TRENDING_MOVIES.filter(m=>Number(m.rating)>=7).slice(0,10);
+  $('heroDots').innerHTML=heroList.map((m,i)=>`<button class="hero-dot" aria-label="${m.title.replace(/"/g,'&quot;')}" onclick="heroGo(${i})"></button>`).join('');
+  const el=$('heroBanner');
+  el.onmouseenter=()=>{heroHover=true;};
+  el.onmouseleave=()=>{heroHover=false;};
+  let x0=null;
+  el.ontouchstart=e=>{x0=e.touches[0].clientX;};
+  el.ontouchend=e=>{ if(x0===null) return; const dx=e.changedTouches[0].clientX-x0; x0=null; if(Math.abs(dx)>40) heroStep(dx<0?1:-1); };
+  heroShow(0,true);
+  heroArm();
+}
+function heroArm(){
+  clearInterval(heroTimer);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  heroTimer=setInterval(()=>{
+    if(heroHover||document.hidden||!$('pgHome').classList.contains('on')||$('playerWrap').style.display==='flex'||$('modalOverlay').style.display==='flex') return;
+    heroShow((heroIdx+1)%heroList.length);
+  },7000);
+}
+function heroStep(d){ heroGo((heroIdx+d+heroList.length)%heroList.length); }
+function heroGo(i){ heroShow(i); heroArm(); }
+function heroShow(i,first){
+  const m=heroList[i], el=$('heroBanner');
+  heroIdx=i;
+  document.querySelectorAll('.hero-dot').forEach((d,n)=>d.classList.toggle('on',n===i));
+  const apply=src=>{
+    if(heroIdx!==i) return;
+    const layers=[$('heroBgA'),$('heroBgB')];
+    heroLayer=1-heroLayer;
+    layers[heroLayer].style.backgroundImage=`url("${src}")`;
+    layers[heroLayer].classList.add('on');
+    layers[1-heroLayer].classList.remove('on');
+    el.classList.add('swap');
+    setTimeout(()=>{
+      if(heroIdx!==i) return;
+      const k=`movie_${m.id}`;
+      $('heroPoster').src=src;
+      $('heroPoster').alt=`Pôster de ${m.title}`;
+      $('heroTitle').textContent=m.title;
+      $('heroMeta').innerHTML=`<span>${m.year}</span><span class="rating">★ ${m.rating}</span>`;
+      $('heroDesc').textContent=m.desc;
+      $('heroBtns').innerHTML=`<button class="btn btn-primary" onclick="openItem('${k}')">▶ Assistir</button><button class="btn btn-secondary" onclick="openModal('${k}')">ℹ Detalhes</button>`;
+      el.classList.remove('swap');
+    },first?0:300);
+    const pre=new Image(); pre.referrerPolicy='no-referrer'; pre.src=hiRes(heroList[(i+1)%heroList.length].poster);
+  };
+  const img=new Image(); img.referrerPolicy='no-referrer';
+  img.onload=()=>apply(img.src);
+  img.onerror=()=>apply(m.poster);
+  img.src=hiRes(m.poster);
 }
 
 /* ── Cards ── */
@@ -701,7 +772,7 @@ async function openModal(key){
   const desc=item.desc||item.summary?.replace(/<[^>]+>/g,'')||'';
   const poster=item.poster||tvImg(item)||'';
 
-  $('modalBg').src=poster;
+  $('modalBg').src=hiRes(poster);
   $('modalTitle').textContent=title;
   $('modalDesc').textContent=desc||'Sem descrição disponível.';
   $('modalMeta').innerHTML=`${year?`<span>${year}</span>`:''}${rating?`<span class="rating">★ ${rating}</span>`:''}`;
