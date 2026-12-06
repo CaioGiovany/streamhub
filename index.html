@@ -240,11 +240,11 @@
       <div class="row" id="rowTv"></div>
     </div>
     <div class="section">
-      <div class="section-hd"><h2>Mais Filmes</h2></div>
+      <div class="section-hd"><h2>Clássicos do Cinema</h2></div>
       <div class="row" id="rowMovies2"></div>
     </div>
     <div class="section">
-      <div class="section-hd"><h2>Mais Séries</h2></div>
+      <div class="section-hd"><h2>Séries Consagradas</h2></div>
       <div class="row" id="rowTv2"></div>
     </div>
   </div>
@@ -342,6 +342,61 @@ function reg(item) {
 }
 
 /* ── Popular movies (IMDB IDs + metadata) ── */
+/* Em alta: ranking Mais Populares do IMDb, 06/12/2026 */
+const TRENDING_MOVIES = [
+  {id:'tt32558705',title:'Jogos Vorazes: Amanhecer na Colheita',year:2026,rating:'7.4',poster:'https://m.media-amazon.com/images/M/MV5BNjEzYTE2ODEtNzY5Zi00ZmVmLWEyYzEtYjdlZWU2NjcyYzMzXkEyXkFqcGc@._V1_SX300.jpg',desc:'Panem, 24 anos antes de Katniss: o jovem Haymitch Abernathy é sorteado para o Massacre Quaternário, os 50º Jogos Vorazes.'},
+  {id:'tt45368240',title:'Tudo Pode Ser Visto',year:2026,rating:'8.7',poster:'https://m.media-amazon.com/images/M/MV5BMDkwNGRiNjYtZTQ4MC00MWFhLWI3MjYtNzk1MDY2ZTNiY2Q4XkEyXkFqcGc@._V1_SX300.jpg',desc:'Dias antes de ser presa, Elizabeth Holmes, fundadora da Theranos, deixa uma equipe de filmagem registrar sua rotina.'},
+  {id:'tt36413910',title:'The Mosquito Bowl',year:2026,rating:'6.6',poster:'https://m.media-amazon.com/images/M/MV5BNzYzOWQ4ZjYtMmQyMS00Y2YwLWIxNDctZDlhNjcxZDE5MjVhXkEyXkFqcGc@._V1_SX300.jpg',desc:'Após Pearl Harbor, astros do futebol americano universitário viram fuzileiros e disputam um jogo histórico antes de Okinawa.'},
+  {id:'tt33764258',title:'A Odisseia',year:2026,rating:'8.3',poster:'https://m.media-amazon.com/images/M/MV5BNTcyNmJlZmQtNDUwYy00NDBjLTg1NGQtYTY2Y2UxMWM3NmI1XkEyXkFqcGc@._V1_SX300.jpg',desc:'Épico de Christopher Nolan: após a Guerra de Troia, Odisseu enfrenta o Ciclope, as Sereias e os deuses para voltar a Ítaca.'},
+  {id:'tt6611324',title:'Protegendo Estrelas',year:2026,rating:'6.1',poster:'https://m.media-amazon.com/images/M/MV5BODcwOTdjZTItZDA5Zi00YzgwLTkwMmQtNTk2Zjc2ZDc1ZjlkXkEyXkFqcGc@._V1_SX300.jpg',desc:'Uma guarda-costas precisa proteger um ator recluso de um perseguidor e se passar por namorada dele no rancho da família.'},
+  {id:'tt34966140',title:'Entrando Numa Grande Fria',year:2026,rating:'6.4',poster:'https://m.media-amazon.com/images/M/MV5BOGI0NjhmMmEtNDAxZC00MDFjLThlNzUtYTUwMDkzMjMxNGIzXkEyXkFqcGc@._V1_SX300.jpg',desc:'Henry, filho de Greg e Pam, fica noivo de uma mulher dominadora, e agora é Greg quem tem que encarar a nova família.'},
+  {id:'tt37267166',title:'Quasímodo: A Alma de Paris',year:2026,rating:'6.0',poster:'https://m.media-amazon.com/images/M/MV5BMWNhN2I2NWUtODkyMi00MmNmLWI3MzUtZTMyZDgxZWFiMDg1XkEyXkFqcGc@._V1_SX300.jpg',desc:'Animação francesa que revisita o corcunda de Notre-Dame em uma Paris ameaçada pela cólera.'},
+  {id:'tt14413964',title:'Tipo Irmãs',year:2026,rating:'6.7',poster:'https://m.media-amazon.com/images/M/MV5BZTQyNjk2NmUtZWZlYi00ZDY4LWExYzgtNDY1ZGY3YTA2NDhlXkEyXkFqcGc@._V1_SX300.jpg',desc:'Comédia sobre irmãs postiças que precisam aprender a conviver depois que seus pais se casam.'},
+  {id:'tt38773219',title:'Ebenezer e os Fantasmas do Natal',year:2026,rating:'7.2',poster:'https://m.media-amazon.com/images/M/MV5BY2Y0NWM2N2EtMjdkMS00NTc0LTg4NDctZmUyYTA4YWZlY2EwXkEyXkFqcGc@._V1_SX300.jpg',desc:'Na Londres de Dickens, o avarento Ebenezer Scrooge é visitado pelos fantasmas do passado, do presente e do futuro.'},
+  {id:'tt32213169',title:'O Pequeno Guerreiro',year:2026,rating:'6.4',poster:'https://m.media-amazon.com/images/M/MV5BYTE0ZWE3MzgtOTgwYS00MDY4LTgyNWYtMjRiZGFlMjgzYzYyXkEyXkFqcGc@._V1_SX300.jpg',desc:'Um garoto que sofre bullying aprende a encontrar seu guerreiro interior com o tio, um SEAL de elite da Marinha.'},
+  {id:'tt38077943',title:'Enfeitiçadas: Bem-vindos a Hexe',year:2026,rating:'6.6',poster:'https://m.media-amazon.com/images/M/MV5BOWM2YjUxMGUtMWNmYi00N2ZjLWI3MWEtMDJjNWQ0ZmYzMmYwXkEyXkFqcGc@._V1_SX300.jpg',desc:'Animação Disney: uma adolescente desajeitada e sua mãe controladora descobrem poderes mágicos e um reino escondido.'},
+  {id:'tt22084616',title:'Homem-Aranha: Um Novo Dia',year:2026,rating:'7.8',poster:'https://m.media-amazon.com/images/M/MV5BOWNjYWM3NWItOGE0ZS00MWRjLThiZWEtYjc4ZmNmMmU5ZTVmXkEyXkFqcGc@._V1_SX300.jpg',desc:'Peter Parker tenta deixar o Homem-Aranha para trás e focar na faculdade, até que uma nova ameaça o obriga a voltar.'},
+  {id:'tt39316936',title:'Correndo para o Natal',year:2026,rating:'5.7',poster:'https://m.media-amazon.com/images/M/MV5BMjE0MWFjMDAtZWY2MS00N2RlLTlmMzMtNDllY2ViOWQ4OWUxXkEyXkFqcGc@._V1_SX300.jpg',desc:'O caos das viagens de fim de ano obriga dois colegas rivais a cruzar o país de carro juntos.'},
+  {id:'tt27419420',title:'Street Fighter',year:2026,rating:'5.9',poster:'https://m.media-amazon.com/images/M/MV5BYjhlN2EyNGUtY2U4YS00ZTQ3LTg0NTgtNGIxZmVhMDlmMjIyXkEyXkFqcGc@._V1_SX300.jpg',desc:'Adaptação em live-action do icônico videogame de luta, com Ryu, Ken, Chun-Li e companhia.'},
+  {id:'tt29611136',title:'Wicker',year:2026,rating:'7.2',poster:'https://m.media-amazon.com/images/M/MV5BODliMTEzMTUtOGFlZS00NTgxLThjODEtMzcwNTE1OWE5Mzg2XkEyXkFqcGc@._V1_SX300.jpg',desc:'Uma pescadora solitária de uma cidade costeira encomenda um marido feito de vime, que ganha vida.'},
+  {id:'tt15799564',title:'Cavalo Selvagem Nove',year:2026,rating:'8.1',poster:'https://m.media-amazon.com/images/M/MV5BOTlkOGFlYWYtN2VlNC00NjNhLWIxYmMtNDVhZTQ4YmQ4ZTdiXkEyXkFqcGc@._V1_SX300.jpg',desc:'Chile, 1973: dois agentes da CIA encaram uma missão de Santiago à Ilha de Páscoa que testa a confiança entre eles.'},
+  {id:'tt7526136',title:'Coração Selvagem',year:2026,rating:'7.1',poster:'https://m.media-amazon.com/images/M/MV5BMDVlMTRhMjgtMjdmZi00NjJhLWExMmYtODExNWJkZGZjNjdhXkEyXkFqcGc@._V1_SX300.jpg',desc:'Um ex-soldado ferido e seu cão militar lutam para sobreviver na natureza selvagem do Alasca e voltar para casa.'},
+  {id:'tt27165187',title:'O Fim da Rua',year:2026,rating:'6.1',poster:'https://m.media-amazon.com/images/M/MV5BZDQ1MDhmZWQtNjdhOS00MGE0LTkxMTItN2Q4NjIyYzUzZmRlXkEyXkFqcGc@._V1_SX300.jpg',desc:'Nos anos 80, uma família começa a notar acontecimentos cada vez mais bizarros na vizinhança.'},
+  {id:'tt27988879',title:'Ramayana: O Nascimento de uma Lenda',year:2026,rating:'8.2',poster:'https://m.media-amazon.com/images/M/MV5BYWE4NWVmZjItN2Y0ZC00YmMzLThhNWEtM2VkZjA3MmFlNjdmXkEyXkFqcGc@._V1_SX300.jpg',desc:'Épico indiano sobre o príncipe Rama e a princesa Sita, cujo exílio dá início a uma jornada lendária.'},
+  {id:'tt37287335',title:'Obsessão',year:2025,rating:'7.8',poster:'https://m.media-amazon.com/images/M/MV5BYzc1NWUwMDgtNGZlMS00ZmYzLWIzMzktNmMxMmY1MTUzNWExXkEyXkFqcGc@._V1_SX300.jpg',desc:'Um romântico incurável faz um pedido para que sua paixão se apaixone por ele, e desencadeia um feitiço sinistro.'},
+  {id:'tt24818230',title:'Madden: O Homem e o Jogo',year:2026,rating:'5.5',poster:'https://m.media-amazon.com/images/M/MV5BOGQ0YzA4ZTAtZjlmYS00ZGU3LTg2MGItYmI2MzQ5MDY4YWE3XkEyXkFqcGc@._V1_SX300.jpg',desc:'A trajetória de John Madden, de técnico campeão do Super Bowl a narrador lendário e nome do videogame mais famoso do esporte.'},
+  {id:'tt9213874',title:'O Criadouro',year:2026,rating:'6.1',poster:'https://m.media-amazon.com/images/M/MV5BYmQ0ZjVlNmQtYTAwNS00MTg5LTljNDktZWMwZGY4MzZhZTE0XkEyXkFqcGc@._V1_SX300.jpg',desc:'Uma criadora de poodles excêntrica atrai uma universitária sem dinheiro para seu rancho, onde nada é o que parece.'},
+];
+const TRENDING_TV = [
+  {id:60458,_imdbId:'tt18224594',title:'Blade Runner 2099',year:2026,rating:'6.3',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/653/1634189.jpg',desc:'Cinquenta anos após Blade Runner 2049, uma Los Angeles reconstruída pelos replicantes vive uma nova caçada.'},
+  {id:87480,_imdbId:'tt8014982',title:'O Corpo',year:2026,rating:'7.3',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/644/1612276.jpg',desc:'Thriller em uma cidade pequena, movido pelos segredos sombrios de um grupo de garotas do colégio.'},
+  {id:33352,_imdbId:'tt7631058',title:'O Senhor dos Anéis: Os Anéis de Poder',year:2022,rating:'6.8',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/650/1627263.jpg',desc:'Na Segunda Era da Terra-média, a criação dos Anéis de Poder e a ascensão de Sauron.'},
+  {id:72427,_imdbId:'tt31038430',title:'Casadas e Caçadoras',year:2025,rating:'6.8',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/648/1620785.jpg',desc:'Sophie se muda para o leste do Texas e cai no círculo de uma socialite, entre obsessão, armas e um assassinato.'},
+  {id:75026,_imdbId:'tt31510819',title:'Terra da Máfia',year:2025,rating:'8.4',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/641/1604671.jpg',desc:'Duas gerações de gângsteres londrinos e o homem que eles chamam para resolver tudo, com Tom Hardy e Pierce Brosnan.'},
+  {id:78665,_imdbId:'tt33043892',title:'Dexter: Ressurreição',year:2025,rating:'9.0',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/649/1623432.jpg',desc:'Dexter sai do coma e vai a Nova York atrás do filho Harrison, onde cruza com um clube de serial killers.'},
+  {id:54723,_imdbId:'tt9813792',title:'Origem',year:2022,rating:'7.7',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/621/1554646.jpg',desc:'Uma cidade no interior dos EUA aprisiona todos que entram nela, e criaturas aterrorizantes surgem toda noite.'},
+  {id:66811,_imdbId:'tt26598805',title:'Noturno',year:2026,rating:'7.4',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/643/1609134.jpg',desc:'A investigadora Saga Bauer apura o caso de um jovem que reaparece de repente após anos desaparecido.'},
+  {id:48108,_imdbId:'tt12324366',title:'Percy Jackson e os Olimpianos',year:2023,rating:'7.0',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/651/1628736.jpg',desc:'O semideus Percy Jackson atravessa os EUA em uma missão para evitar uma guerra entre os deuses do Olimpo.'},
+  {id:68407,_imdbId:'tt27995113',title:'Black Doves',year:2024,rating:'7.2',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/642/1607270.jpg',desc:'Uma espiã infiltrada como esposa de político vê sua vida dupla ruir quando o amante secreto é assassinado.'},
+  {id:36672,_imdbId:'tt11041332',title:'Yellowjackets',year:2021,rating:'7.7',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/647/1619412.jpg',desc:'Um time feminino de futebol sobrevive a um acidente aéreo na floresta, e 25 anos depois o passado volta a cobrar.'},
+  {id:75488,_imdbId:'tt31842126',title:'The Good Daughter',year:2026,rating:'7.6',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/649/1623830.jpg',desc:'Anos após um ataque que destruiu sua família, duas irmãs são arrastadas de volta ao trauma por um novo crime.'},
+  {id:59344,_imdbId:'tt16358384',title:'Tulsa King',year:2022,rating:'7.9',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/646/1615902.jpg',desc:'Sylvester Stallone é um mafioso de Nova York exilado em Tulsa, onde monta um novo império do crime.'},
+  {id:64950,_imdbId:'tt23112594',title:'VisionQuest',year:2026,rating:'7.6',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/636/1592334.jpg',desc:'O Visão tenta recuperar a memória e a humanidade nesta série da Marvel.'},
+  {id:34685,_imdbId:'tt4406178',title:'A Idade Dourada',year:2022,rating:'8.1',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/648/1622443.jpg',desc:'Nova York, 1882: famílias da velha aristocracia e novos milionários disputam poder e prestígio.'},
+  {id:45039,_imdbId:'tt5875444',title:'Slow Horses',year:2022,rating:'8.4',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/641/1604425.jpg',desc:'Agentes fracassados do MI5, liderados pelo desleixado Jackson Lamb, se metem nos casos mais perigosos.'},
+  {id:64087,_imdbId:'tt21906238',title:'Rivais',year:2024,rating:'7.9',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/627/1567849.jpg',desc:'Inglaterra dos anos 80: a rivalidade entre Rupert Campbell-Black e Tony Baddingham movida a poder, TV e sexo.'},
+  {id:79399,_imdbId:'tt21097264',title:'A Leste do Éden',year:2026,rating:'8.0',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/643/1609556.jpg',desc:'No Vale de Salinas, as famílias Trask e Hamilton repetem por gerações a história de Caim e Abel.'},
+  {id:46251,_imdbId:'tt11218290',title:'Sweetpea',year:2024,rating:'7.2',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/649/1623818.jpg',desc:'A garota que todo mundo ignora descobre que pode se safar de um assassinato.'},
+  {id:44458,_imdbId:'tt10986410',title:'Ted Lasso',year:2020,rating:'8.7',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/634/1585930.jpg',desc:'Um técnico de futebol americano é contratado para comandar um time inglês da Premier League sem entender nada do esporte.'},
+  {id:84641,_imdbId:'tt31289994',title:'Verdade Oculta',year:2025,rating:'7.3',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/642/1606429.jpg',desc:'Em Tulsa, um jornalista e livreiro investiga a corrupção local até uma morte suspeita mudar tudo.'},
+  {id:47856,_imdbId:'tt11743610',title:'A Lista Terminal',year:2022,rating:'7.9',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/646/1617453.jpg',desc:'O comandante James Reece busca vingança contra os responsáveis pela morte de todo o seu pelotão.'},
+  {id:60213,_imdbId:'tt17491088',title:'A Diplomata',year:2023,rating:'8.1',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/646/1615567.jpg',desc:'Em meio a uma crise internacional, uma diplomata assume a embaixada em Londres e um casamento em crise.'},
+  {id:64992,_imdbId:'tt13210838',title:'Magnatas do Crime',year:2024,rating:'8.1',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/641/1603070.jpg',desc:'Ao herdar a propriedade do pai, Eddie descobre que ela abriga um império de maconha que a família do crime não quer perder.'},
+  {id:45562,_imdbId:'tt11540908',title:'Carrie: A Estranha',year:2026,rating:'7.8',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/644/1611660.jpg',desc:'Uma garota com poderes telecinéticos sofre bullying na escola até que tudo explode em uma noite sangrenta.'},
+  {id:82227,_imdbId:'tt31710249',title:'Stick',year:2025,rating:'7.3',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/646/1615054.jpg',desc:'Um ex-golfista profissional decadente vê uma nova chance ao treinar um adolescente prodígio.'},
+  {id:32938,_imdbId:'tt7587890',title:'The Rookie',year:2018,rating:'8.0',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/654/1635641.jpg',desc:'Aos 40 e poucos anos, John Nolan recomeça a vida como o novato mais velho da polícia de Los Angeles.'},
+  {id:38052,_imdbId:'tt14688458',title:'Silo',year:2023,rating:'8.1',poster:'https://static.tvmaze.com/uploads/images/medium_portrait/631/1577677.jpg',desc:'Em um futuro tóxico, os últimos humanos vivem em um silo subterrâneo cheio de regras e segredos.'},
+];
 const POPULAR_MOVIES = [
   {id:'tt1375666',title:'A Origem',year:2010,rating:'8.8',poster:'https://m.media-amazon.com/images/M/MV5BMjAxMzY3NjcxNF5BMl5BanBnXkFtZTcwNTI5OTM0Mw@@._V1_SX300.jpg',desc:'Um ladrão especializado em roubar segredos do subconsciente recebe uma tarefa impossível: implantar uma ideia na mente de um CEO.'},
   {id:'tt0816692',title:'Interestelar',year:2014,rating:'8.7',poster:'https://m.media-amazon.com/images/M/MV5BZjdkOTU3MDktN2IxOS00OGEyLWFmMjktY2FiMmZkNWIyODZiXkEyXkFqcGdeQXVyMTMxODk2OTU@._V1_SX300.jpg',desc:'Uma equipe de exploradores viaja por um buraco de minhoca no espaço na tentativa de garantir a sobrevivência da humanidade.'},
@@ -523,14 +578,13 @@ function renderTvRow(shows, rowId){
   }).join('');
 }
 async function loadHome(){
-  renderMovieRow(POPULAR_MOVIES.slice(0,15), 'rowMovies');
-  renderMovieRow(POPULAR_MOVIES.slice(15), 'rowMovies2');
-  renderTvRow(POPULAR_TV.slice(0,12), 'rowTv');
-  renderTvRow(POPULAR_TV.slice(12), 'rowTv2');
+  renderMovieRow(TRENDING_MOVIES, 'rowMovies');
+  renderMovieRow(POPULAR_MOVIES, 'rowMovies2');
+  renderTvRow(TRENDING_TV, 'rowTv');
+  renderTvRow(POPULAR_TV, 'rowTv2');
 
-  // Hero from random top movie
-  const heroIdx=Math.floor(Math.random()*Math.min(6,POPULAR_MOVIES.length));
-  const hero=POPULAR_MOVIES[heroIdx];
+  const heroPool=TRENDING_MOVIES.filter(m=>Number(m.rating)>=7.5);
+  const hero=heroPool[Math.floor(Math.random()*heroPool.length)];
   $('heroBg').style.backgroundImage=`url(${hero.poster})`;
   $('heroTitle').textContent=hero.title;
   $('heroMeta').innerHTML=`<span>${hero.year}</span><span class="rating">★ ${hero.rating}</span>`;
@@ -559,7 +613,7 @@ function cardHTML(item){
 
 /* ── Movies page ── */
 function loadMoviesPage(){
-  $('movieGrid').innerHTML = POPULAR_MOVIES.map(m=>{
+  $('movieGrid').innerHTML = [...TRENDING_MOVIES,...POPULAR_MOVIES].map(m=>{
     const k=`movie_${m.id}`;
     REG[k]={...m,_type:'movie'};
     return cardHTML({...m,_type:'movie',_regKey:k});
@@ -590,7 +644,7 @@ async function searchMovies(){
 
 /* ── TV page ── */
 function loadTvPage(){
-  $('tvGrid').innerHTML=POPULAR_TV.map(s=>{
+  $('tvGrid').innerHTML=[...TRENDING_TV,...POPULAR_TV].map(s=>{
     const k=`tv_${s.id}`;
     REG[k]={...s,_type:'tv',_imdbId:s._imdbId||null,name:s.title};
     return cardHTML({id:s.id,title:s.title,year:s.year,poster:s.poster,_type:'tv',rating:s.rating||'',_regKey:k});
